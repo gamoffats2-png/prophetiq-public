@@ -1,3 +1,3 @@
-:HL["/prophetiq-public/_next/static/chunks/3nviwjh-93b_-.css","style"]
+:HL["/prophetiq-public/_next/static/chunks/19j1ctdohpxat.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"DgPxJHfdU2flYnux2S2Rt","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"jaIwK0-S2-8D-um7xJiZJ","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
