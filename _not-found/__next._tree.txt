@@ -1,4 +1,4 @@
 :HL["/prophetiq-public/_next/static/chunks/32e-y6frbtc9x.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"p-w2yPEBi3bUKO96DQ0bD","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"w7rjh-6jDesQGZiDekzal","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
