@@ -1,0 +1,3 @@
+:HL["/prophetiq-public/_next/static/chunks/3gs9pd7opzc3v.css","style"]
+1:[["children",{"s":"__PAGE__","h":160}]]
+0:{"b":"WzzMXUE6N6-hQw9_OKjCY","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
