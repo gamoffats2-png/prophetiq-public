@@ -1,4 +1,4 @@
-:HL["/prophetiq-public/_next/static/chunks/12nkd579yah1o.css","style"]
+:HL["/prophetiq-public/_next/static/chunks/0a40sp-2mycpw.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"ubk2SplR2nNd6rcMln_py","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"bI63oGOte6TJXL7nFtua4","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
