@@ -116,7 +116,7 @@ def rookie_class(players, ids, previous_year, undrafted_team_ids):
         returning = player.get("rookieClassYear") == year and player.get("isRookie")
         player.update(isRookie=bool(returning or player["id"] in undrafted_team_ids),
                       rookieClassYear=year if returning or player["id"] in undrafted_team_ids else None,
-                      draftRound=None, draftPick=None, college=None)
+                      draftRound=None, draftPick=None)
     for pick in picks:
         name, pos = pick.get("pfr_player_name"), pick.get("position")
         if not name or pos not in SKILL:
@@ -199,6 +199,7 @@ def main():
                         "depth":profile.get("depth_chart_order"), "depthPosition":profile.get("depth_chart_position"),
                         "injury":injuries.get(str(profile.get("injury_status") or "").casefold(),"ACTIVE"),
                         "experience":profile.get("years_exp") or 0, "age":profile.get("age") or 0,
+                        "college":profile.get("college") or player.get("college"),
                         "rank":player.get("rank",9999), "projected":player.get("projected",0),
                         "trending":player.get("trending",0)})
     ids = nfl.load_ff_playerids().to_dicts()
