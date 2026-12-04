@@ -1,12 +1,13 @@
 """Refresh source ranks for the published ProphetIQ board."""
 import csv
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import io
 import json
 import math
 import re
 from statistics import pstdev
 import unicodedata
+from zoneinfo import ZoneInfo
 
 import nflreadpy as nfl
 import requests
@@ -66,6 +67,19 @@ def normalize(name):
     text = re.sub(r"[^a-z0-9]+", " ", re.sub(r"[.'’]", "", text)).strip()
     text = re.sub(r" (jr|sr|ii|iii|iv|v)$", "", text)
     return ALIASES.get(text, text)
+
+
+def rollover_week(week, schedule, now):
+    """Advance past a Monday game whose result is delayed in the schedule."""
+    today = now.astimezone(ZoneInfo("America/Los_Angeles")).date()
+    regular_games = [game for game in schedule if game["game_type"] == "REG"]
+    for game in regular_games:
+        if game["week"] != week or game["result"] is not None or not game.get("gameday"):
+            continue
+        played_on = date.fromisoformat(str(game["gameday"]))
+        if played_on.weekday() == 0 and timedelta(0) < today - played_on <= timedelta(days=7):
+            return min((game["week"] for game in regular_games if game["week"] > week), default=week)
+    return week
 
 
 def main():
@@ -176,13 +190,18 @@ def main():
     matchups = previous.get("matchups")
     try:
         state = get("https://api.sleeper.app/v1/state/nfl").json()
-        season, week = int(state["season"]), int(state["week"])
+        season, week = int(state["season"]), int(nfl.get_current_week())
         if state.get("season_type") == "regular" and 1 <= week <= 18:
+            schedule_games = nfl.load_schedules([season]).to_dicts()
+            next_week = rollover_week(week, schedule_games, now)
+            if next_week != week:
+                print(f"Pacific rollover: Week {week} -> {next_week} (Monday result pending)")
+            week = next_week
             stats = nfl.load_player_stats([season]).to_dicts()
             current = ratings(stats, week)
             opponents = {}
             playoffs = {}
-            for game in nfl.load_schedules([season]).to_dicts():
+            for game in schedule_games:
                 game_week=game.get("week")
                 if game.get("game_type")=="REG" and game_week in {week,15,16,17}:
                     home,away=(("LAR" if game[key]=="LA" else game[key]) for key in ("home_team","away_team"))
