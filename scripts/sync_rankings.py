@@ -152,6 +152,16 @@ def fantasypros_overall(offseason, season, mapped, crosswalk):
                     return result
         except Exception as error:
             print(f"FantasyPros {kind}: {error}")
+    if offseason:
+        try:
+            response = get("https://www.fantasypros.com/nfl/rankings/ppr-cheatsheets.php")
+            marker = re.search(r"\bvar\s+ecrData\s*=\s*", response.text)
+            if marker:
+                payload, _ = json.JSONDecoder().raw_decode(response.text[marker.end():])
+                if payload.get("ranking_type_name") == "draft" and int(payload["year"]) <= season:
+                    return mapped(payload["players"], "player_id", "rank_ecr", crosswalk)
+        except (requests.RequestException, ValueError, TypeError, KeyError) as error:
+            print(f"FantasyPros published draft board: {error}")
     return {}
 
 
@@ -206,8 +216,6 @@ def main():
         if is_offseason:
             for field in ("matchup", "playoffSchedule", "playoffSosAvgRank", "playoffSosTier", "fantasyProsWeeklyEcr"):
                 player.pop(field, None)
-        if previous.get("mode") and previous["mode"] != mode:
-            player.pop("fantasyProsEcr", None)
     def mapped(entries, id_field, value_field, crosswalk, maximum=math.inf):
         result = {}
         for entry in entries:
