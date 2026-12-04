@@ -1,0 +1,41 @@
+name: Sync live ProphetIQ data
+
+on:
+  schedule:
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prophetiq-live-data-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install requests pandas nflreadpy
+      - name: Refresh rankings and news
+        run: |
+          if test -f scripts/sync_rankings.py; then
+            python scripts/sync_rankings.py || echo "::warning::Ranking refresh failed; keeping the previous snapshot."
+          fi
+          python scripts/sync_news.py
+      - name: Publish changed snapshots
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for file in public/data/news.json public/data/rankings.json; do
+            if test -f "$file"; then git add -- "$file"; fi
+          done
+          git diff --staged --quiet || git commit -m "Refresh ProphetIQ live data"
+          git pull --rebase origin main
+          git push origin HEAD:main
